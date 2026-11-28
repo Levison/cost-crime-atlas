@@ -1,0 +1,35 @@
+{
+  "title": "Cost & Crime Atlas",
+  "updated": "2026-11-28",
+  "metrics": {
+    "costOfLiving": {
+      "label": "Cost of living",
+      "unit": "index (NYC = 100)",
+      "higherMeans": "more expensive",
+      "description": "Everyday goods and services. Country values from Numbeo 2025 mid-year; province values are scaled national indices with regional differentials."
+    },
+    "vacationCost": {
+      "label": "Vacation cost",
+      "unit": "index (NYC = 100)",
+      "higherMeans": "more expensive",
+      "description": "Traveler cost proxy from lodging/rent pressure and restaurant prices, with tourism-destination adjustments at province level."
+    },
+    "violentCrime": {
+      "label": "Violent crime",
+      "unit": "per 100k people",
+      "higherMeans": "more crime",
+      "description": "Country level: intentional homicide (UNODC). Province level: FBI/StatCan-style violent crime rates where available, else homicide \u2014 see each region for unit/source."
+    }
+  },
+  "coverage": {
+    "countries": 176,
+    "provinces": 131,
+    "provinceCountries": [
+      "United States",
+      "Canada",
+      "Australia",
+      "Mexico",
+      "Brazil"
+    ]
+  }
+}
