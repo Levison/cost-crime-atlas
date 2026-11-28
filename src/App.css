@@ -250,10 +250,17 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.55rem clamp(1rem, 2.5vw, 1.75rem);
+  padding-right: 8.5rem;
   font-size: 0.72rem;
   color: color-mix(in srgb, var(--muted) 85%, white);
   background: linear-gradient(transparent, rgba(7, 18, 20, 0.85));
   pointer-events: none;
+}
+
+.leaflet-control-attribution {
+  background: rgba(7, 18, 20, 0.75) !important;
+  color: #9bb0b0 !important;
+  max-width: 42vw;
 }
 
 .leaflet-container .atlas-tooltip {

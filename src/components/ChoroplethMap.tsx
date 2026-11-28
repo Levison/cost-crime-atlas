@@ -28,10 +28,7 @@ function preferredBounds(geo: FeatureCollection, fitBoundsKey: string): L.LatLng
     ])
   }
   if (fitBoundsKey === 'world') {
-    return L.latLngBounds([
-      [-55, -140],
-      [72, 170],
-    ])
+    return null
   }
   if (!geo.features.length) return null
   const layer = L.geoJSON(geo as GeoJSON.GeoJsonObject)
@@ -45,13 +42,18 @@ function FitBounds({ geo, fitBoundsKey }: { geo: FeatureCollection; fitBoundsKey
   useEffect(() => {
     if (fitBoundsKey === lastKey.current) return
     lastKey.current = fitBoundsKey
+    if (fitBoundsKey === 'world') {
+      const wide = window.matchMedia('(min-width: 901px)').matches
+      map.setView(wide ? [20, -15] : [15, 0], wide ? 2.55 : 1.7, { animate: true })
+      return
+    }
     const bounds = preferredBounds(geo, fitBoundsKey)
     if (!bounds) return
     const wide = window.matchMedia('(min-width: 901px)').matches
     map.fitBounds(bounds, {
       paddingTopLeft: wide ? [400, 40] : [24, 24],
       paddingBottomRight: wide ? [340, 48] : [24, 180],
-      maxZoom: fitBoundsKey === 'world' ? 3 : 6,
+      maxZoom: 6,
       animate: true,
     })
   }, [geo, fitBoundsKey, map])
