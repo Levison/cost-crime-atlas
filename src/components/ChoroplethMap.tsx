@@ -44,16 +44,17 @@ function FitBounds({ geo, fitBoundsKey }: { geo: FeatureCollection; fitBoundsKey
     lastKey.current = fitBoundsKey
     if (fitBoundsKey === 'world') {
       const wide = window.matchMedia('(min-width: 901px)').matches
-      // Center slightly west so the Americas clear the left control panel.
-      map.setView(wide ? [22, -45] : [18, -20], wide ? 2.2 : 1.55, { animate: true })
+      // Desktop: bias west so the Americas clear the left panel.
+      // Mobile: center the globe under the slim top chrome.
+      map.setView(wide ? [22, -45] : [20, 0], wide ? 2.2 : 1.4, { animate: true })
       return
     }
     const bounds = preferredBounds(geo, fitBoundsKey)
     if (!bounds) return
     const wide = window.matchMedia('(min-width: 901px)').matches
     map.fitBounds(bounds, {
-      paddingTopLeft: wide ? [400, 40] : [24, 24],
-      paddingBottomRight: wide ? [340, 48] : [24, 180],
+      paddingTopLeft: wide ? [400, 40] : [16, 110],
+      paddingBottomRight: wide ? [340, 48] : [16, 72],
       maxZoom: 6,
       animate: true,
     })

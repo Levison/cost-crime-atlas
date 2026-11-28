@@ -18,13 +18,36 @@ const PROVINCE_COUNTRIES = new Set(
   Object.values(provincesMetrics).map((p) => p.countryId).filter(Boolean) as string[],
 )
 
+function useIsCompact() {
+  const [compact, setCompact] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 900px)').matches,
+  )
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 900px)')
+    const onChange = () => setCompact(mq.matches)
+    onChange()
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return compact
+}
+
 export default function App() {
+  const compact = useIsCompact()
   const [metric, setMetric] = useState<MetricKey>('costOfLiving')
   const [costFilterMetric, setCostFilterMetric] = useState<'costOfLiving' | 'vacationCost'>('costOfLiving')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [focusCountry, setFocusCountry] = useState<string | null>(null)
   const [countriesGeo, setCountriesGeo] = useState<FeatureCollection | null>(null)
   const [provincesGeo, setProvincesGeo] = useState<FeatureCollection | null>(null)
+  const [controlsOpen, setControlsOpen] = useState(false)
+  const [detailOpen, setDetailOpen] = useState(false)
+
+  useEffect(() => {
+    // Desktop keeps panels open; mobile starts collapsed so the map is usable.
+    setControlsOpen(!compact)
+    if (!compact) setDetailOpen(true)
+  }, [compact])
 
   useEffect(() => {
     let cancelled = false
@@ -110,11 +133,14 @@ export default function App() {
   const openProvinces = (countryId: string) => {
     setFocusCountry(countryId)
     setSelectedId(null)
+    setDetailOpen(false)
+    if (compact) setControlsOpen(false)
   }
 
   const backToWorld = () => {
     setFocusCountry(null)
     setSelectedId(null)
+    setDetailOpen(false)
   }
 
   const handleMetric = (m: MetricKey) => {
@@ -128,10 +154,17 @@ export default function App() {
       return
     }
     setSelectedId(id)
+    setDetailOpen(true)
+    if (compact) setControlsOpen(false)
+  }
+
+  const closeDetail = () => {
+    setDetailOpen(false)
+    setSelectedId(null)
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${compact ? 'is-compact' : 'is-wide'}`}>
       <div className="map-plane" aria-label="Choropleth map">
         {filteredGeo ? (
           <ChoroplethMap
@@ -164,6 +197,14 @@ export default function App() {
           onCostCap={setCostCap}
           onCrimeCap={setCrimeCap}
           costMetricForFilter={costFilterMetric}
+          expanded={controlsOpen}
+          onToggle={() => {
+            setControlsOpen((open) => {
+              const next = !open
+              if (next && compact) setDetailOpen(false)
+              return next
+            })
+          }}
         />
         <DetailPanel
           region={selected}
@@ -176,6 +217,15 @@ export default function App() {
               ? () => openProvinces(selected.id)
               : undefined
           }
+          expanded={detailOpen}
+          onToggle={() => {
+            setDetailOpen((open) => {
+              const next = !open
+              if (next && compact) setControlsOpen(false)
+              return next
+            })
+          }}
+          onClose={compact ? closeDetail : undefined}
         />
       </div>
 
