@@ -1,5 +1,7 @@
 # Cost & Crime Atlas
 
+Live: **https://levison.github.io/cost-crime-atlas/**
+
 Interactive choropleth map of **cost of living**, **vacation cost**, and **violent crime per capita**.
 
 - **World view:** countries colored by the selected metric
