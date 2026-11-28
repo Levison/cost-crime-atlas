@@ -28,9 +28,10 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false
+    const base = import.meta.env.BASE_URL
     Promise.all([
-      fetch('/geo/countries.geojson').then((r) => r.json()),
-      fetch('/geo/provinces.geojson').then((r) => r.json()),
+      fetch(`${base}geo/countries.geojson`).then((r) => r.json()),
+      fetch(`${base}geo/provinces.geojson`).then((r) => r.json()),
     ]).then(([c, p]) => {
       if (cancelled) return
       setCountriesGeo(c)
