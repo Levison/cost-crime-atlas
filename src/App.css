@@ -383,8 +383,19 @@
 
   .controls.is-expanded,
   .detail.is-expanded {
-    max-height: min(70dvh, 560px);
+    max-height: min(72dvh, 620px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .controls.is-expanded .controls-body,
+  .detail.is-expanded .detail-body-wrap {
     overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-bottom: 0.35rem;
   }
 
   .brand-block h1 {
