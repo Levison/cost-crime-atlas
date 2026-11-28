@@ -44,7 +44,8 @@ function FitBounds({ geo, fitBoundsKey }: { geo: FeatureCollection; fitBoundsKey
     lastKey.current = fitBoundsKey
     if (fitBoundsKey === 'world') {
       const wide = window.matchMedia('(min-width: 901px)').matches
-      map.setView(wide ? [20, -15] : [15, 0], wide ? 2.55 : 1.7, { animate: true })
+      // Center slightly west so the Americas clear the left control panel.
+      map.setView(wide ? [22, -45] : [18, -20], wide ? 2.2 : 1.55, { animate: true })
       return
     }
     const bounds = preferredBounds(geo, fitBoundsKey)
@@ -120,8 +121,8 @@ export function ChoroplethMap({
 
   return (
     <MapContainer
-      center={[22, -20]}
-      zoom={2.4}
+      center={[22, -45]}
+      zoom={2.2}
       minZoom={1}
       maxZoom={10}
       worldCopyJump
