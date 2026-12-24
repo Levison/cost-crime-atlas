@@ -1,8 +1,9 @@
-export type MetricKey = 'costOfLiving' | 'vacationCost' | 'violentCrime'
+export type MetricKey = 'costOfLiving' | 'vacationCost' | 'violentCrime' | 'politicalTerror'
 
-/** Sequential teal→amber for cost metrics; deep wine for crime. */
+/** Sequential teal→amber for cost; deep wine for crime; violet for state violence. */
 const COST_STOPS = ['#1a3a3f', '#2f6f6a', '#7eb8a8', '#e8c07a', '#d97706']
 const CRIME_STOPS = ['#5d8490', '#7d969c', '#d08978', '#c4453c', '#8f2424']
+const PTS_STOPS = ['#6d7f9c', '#8b7ea8', '#b07d9a', '#c45d78', '#8f2d4d']
 
 function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace('#', '')
@@ -19,6 +20,12 @@ function lerpColor(a: string, b: string, t: number): string {
   return rgbToHex(ar + (br - ar) * t, ag + (bg - ag) * t, ab + (bb - ab) * t)
 }
 
+function stopsFor(metric: MetricKey): string[] {
+  if (metric === 'violentCrime') return CRIME_STOPS
+  if (metric === 'politicalTerror') return PTS_STOPS
+  return COST_STOPS
+}
+
 export function colorForValue(
   value: number | undefined,
   min: number,
@@ -26,7 +33,7 @@ export function colorForValue(
   metric: MetricKey,
 ): string {
   if (value == null || !Number.isFinite(value) || max <= min) return '#2a3538'
-  const stops = metric === 'violentCrime' ? CRIME_STOPS : COST_STOPS
+  const stops = stopsFor(metric)
   const t = Math.min(1, Math.max(0, (value - min) / (max - min)))
   const scaled = t * (stops.length - 1)
   const i = Math.floor(scaled)
@@ -35,5 +42,5 @@ export function colorForValue(
 }
 
 export function legendStops(metric: MetricKey): string[] {
-  return metric === 'violentCrime' ? CRIME_STOPS : COST_STOPS
+  return stopsFor(metric)
 }

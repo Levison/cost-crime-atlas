@@ -1,4 +1,4 @@
-import { formatNumber, valueScore } from '../lib/stats'
+import { formatNumber, ptsLabel, valueScore } from '../lib/stats'
 import type { MetaFile, MetricKey, RegionMetrics } from '../lib/types'
 import { legendStops } from '../lib/colors'
 
@@ -49,8 +49,8 @@ export function DetailPanel({
           </div>
           <div className="legend-bar" style={{ background: `linear-gradient(90deg, ${stops.join(',')})` }} />
           <div className="legend-ends">
-            <span>{formatNumber(min, metric === 'violentCrime' ? 0 : 1)}</span>
-            <span>{formatNumber(max, metric === 'violentCrime' ? 0 : 1)}</span>
+            <span>{formatNumber(min, metric === 'violentCrime' || metric === 'politicalTerror' ? 0 : 1)}</span>
+            <span>{formatNumber(max, metric === 'violentCrime' || metric === 'politicalTerror' ? 0 : 1)}</span>
           </div>
         </div>
         <div className="panel-bar-actions">
@@ -78,7 +78,7 @@ export function DetailPanel({
           <div className="detail-empty">
             <h2>Move across the map</h2>
             <p>
-              Hover a country or state for cost, vacation, and crime. The last place stays in this
+              Hover a country or state for cost, vacation, crime, and state violence. The last place stays in this
               panel. Click to pin sources.
             </p>
           </div>
@@ -113,6 +113,19 @@ export function DetailPanel({
                 </dd>
               </div>
               <div>
+                <dt>State violence</dt>
+                <dd>
+                  {region.politicalTerror != null ? (
+                    <>
+                      {formatNumber(region.politicalTerror, 0)}
+                      <small> / 5{ptsLabel(region.politicalTerror) ? ` · ${ptsLabel(region.politicalTerror)}` : ''}</small>
+                    </>
+                  ) : (
+                    '—'
+                  )}
+                </dd>
+              </div>
+              <div>
                 <dt>Cheap + safe score</dt>
                 <dd>
                   {(() => {
@@ -133,6 +146,7 @@ export function DetailPanel({
             {pinned ? (
               <>
                 {region.violentCrimeNote ? <p className="note">{region.violentCrimeNote}</p> : null}
+                {region.politicalTerrorNote ? <p className="note">{region.politicalTerrorNote}</p> : null}
                 <ul className="sources">
                   {region.colSource ? <li>COL: {region.colSource}</li> : null}
                   {region.vacationSource ? <li>Vacation: {region.vacationSource}</li> : null}
@@ -140,6 +154,13 @@ export function DetailPanel({
                     <li>
                       Crime{region.violentCrimeYear ? ` (${region.violentCrimeYear})` : ''}:{' '}
                       {region.violentCrimeSource}
+                    </li>
+                  ) : null}
+                  {region.politicalTerrorSource ? (
+                    <li>
+                      State violence
+                      {region.politicalTerrorYear ? ` (${region.politicalTerrorYear})` : ''}:{' '}
+                      {region.politicalTerrorSource}
                     </li>
                   ) : null}
                 </ul>

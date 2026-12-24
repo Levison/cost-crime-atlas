@@ -643,6 +643,16 @@ def main() -> None:
                     "violent crime rates where available, else homicide — see each region for unit/source."
                 ),
             },
+            "politicalTerror": {
+                "label": "State violence",
+                "unit": "PTS 1–5",
+                "higherMeans": "more state violence",
+                "description": (
+                    "Political Terror Scale: state killings, torture, disappearances, and political "
+                    "imprisonment. Country scores, including in province views. This is reported "
+                    "state violence, not street crime."
+                ),
+            },
         },
         "coverage": {
             "countries": len(country_metrics),
@@ -653,6 +663,12 @@ def main() -> None:
     (DATA / "meta.json").write_text(json.dumps(meta, indent=2))
     (DATA / "countries.json").write_text(json.dumps(country_metrics, separators=(",", ":")))
     (DATA / "provinces.json").write_text(json.dumps(province_metrics, separators=(",", ":")))
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from merge_pts import main as merge_pts
+
+    merge_pts()
     print(
         "sizes",
         (PUBLIC / "countries.geojson").stat().st_size,
