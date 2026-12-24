@@ -16,7 +16,7 @@
     },
     "violentCrime": {
       "label": "Violent crime",
-      "unit": "per 100k people",
+      "unit": "homicides per 100k",
       "higherMeans": "more crime",
       "description": "Country level: intentional homicide (UNODC). Province level: FBI/StatCan-style violent crime rates where available, else homicide \u2014 see each region for unit/source."
     }

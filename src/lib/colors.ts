@@ -2,7 +2,7 @@ export type MetricKey = 'costOfLiving' | 'vacationCost' | 'violentCrime'
 
 /** Sequential teal→amber for cost metrics; deep wine for crime. */
 const COST_STOPS = ['#1a3a3f', '#2f6f6a', '#7eb8a8', '#e8c07a', '#d97706']
-const CRIME_STOPS = ['#1f2933', '#3d4f5f', '#8b5a5a', '#b33b3b', '#7f1d1d']
+const CRIME_STOPS = ['#5d8490', '#7d969c', '#d08978', '#c4453c', '#8f2424']
 
 function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace('#', '')
