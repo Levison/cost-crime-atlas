@@ -616,6 +616,15 @@ def main() -> None:
         "title": "Cost & Crime Atlas",
         "updated": "2026-11-28",
         "metrics": {
+            "composite": {
+                "label": "Composite",
+                "unit": "score 0–100",
+                "higherMeans": "cheaper, safer, and lower state violence",
+                "description": (
+                    "Equal-weight score from cost of living, violent crime, and the Political Terror Scale. "
+                    "Higher is better. Vacation cost is not part of the score."
+                ),
+            },
             "costOfLiving": {
                 "label": "Cost of living",
                 "unit": "index (NYC = 100)",
