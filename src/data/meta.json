@@ -19,6 +19,12 @@
       "unit": "homicides per 100k",
       "higherMeans": "more crime",
       "description": "Country level: intentional homicide (UNODC). Province level: FBI/StatCan-style violent crime rates where available, else homicide \u2014 see each region for unit/source."
+    },
+    "politicalTerror": {
+      "label": "State violence",
+      "unit": "PTS 1\u20135",
+      "higherMeans": "more state violence",
+      "description": "Political Terror Scale: state killings, torture, disappearances, and political imprisonment. Country scores, including in province views. This is reported state violence, not street crime."
     }
   },
   "coverage": {

@@ -25,7 +25,40 @@ type Props = {
   provinceAction?: { label: string; onClick: () => void }
 }
 
-const METRICS: MetricKey[] = ['costOfLiving', 'vacationCost', 'violentCrime']
+const METRICS: MetricKey[] = ['costOfLiving', 'vacationCost', 'violentCrime', 'politicalTerror']
+
+const SOURCE_ROWS = [
+  {
+    source: 'Political Terror Scale',
+    measures: 'State killings, torture, disappearances, political imprisonment',
+    decision: 'Used. Annual academic scores, bodily harm, light to keep current.',
+  },
+  {
+    source: 'Travel advisories',
+    measures: 'Visitor risks: crime, terrorism, unrest, kidnapping, detention',
+    decision: 'Closer to visitor harm, but ratings change often and mix diplomacy.',
+  },
+  {
+    source: 'UCDP',
+    measures: 'War deaths and organized attacks on civilians',
+    decision: 'Useful as a war flag. The 25-death cutoff misses most other harm.',
+  },
+  {
+    source: 'V-Dem physical violence',
+    measures: 'Political killings and torture by the state',
+    decision: 'Narrower than PTS. A visitor is rarely the intended target.',
+  },
+  {
+    source: 'Freedom House',
+    measures: 'Political rights and civil liberties',
+    decision: 'Too broad. A country can be unfree while a visitor is physically fine.',
+  },
+  {
+    source: 'CPJ',
+    measures: 'Journalists killed or imprisoned',
+    decision: 'Best journalist count, too sparse for a country choropleth.',
+  },
+]
 
 export function Controls({
   metric,
@@ -185,7 +218,7 @@ export function Controls({
           <p className="hint">Esc returns to the world map. Hover a region for its full readout.</p>
         ) : (
           <p className="hint">
-            Hover for cost, vacation, and crime together. Zoom buttons follow the pointer. Press /
+            Hover for cost, vacation, crime, and state violence together. Zoom buttons follow the pointer. Press /
             to search. Click the ocean to clear. Dimmed places sit outside the current filters.
           </p>
         )}
@@ -219,6 +252,28 @@ export function Controls({
               onChange={(e) => onCrimeCap(Number(e.target.value))}
             />
           </label>
+        </div>
+
+        <div className="source-table-wrap">
+          <p className="source-table-title">Why state violence uses PTS</p>
+          <table className="source-table">
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>Measures</th>
+                <th>Decision</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SOURCE_ROWS.map((row) => (
+                <tr key={row.source}>
+                  <td>{row.source}</td>
+                  <td>{row.measures}</td>
+                  <td>{row.decision}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

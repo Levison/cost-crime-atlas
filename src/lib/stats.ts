@@ -6,6 +6,19 @@ export function metricValue(region: RegionMetrics | undefined, metric: MetricKey
   return region[metric]
 }
 
+export function ptsLabel(score: number | undefined): string | undefined {
+  if (score == null) return undefined
+  return (
+    {
+      1: 'secure rule of law',
+      2: 'limited political imprisonment',
+      3: 'extensive imprisonment or brutality',
+      4: 'terror against politically active people',
+      5: 'terror extended to the whole population',
+    } as Record<number, string>
+  )[score]
+}
+
 export function extent(
   regions: Iterable<RegionMetrics>,
   metric: MetricKey,

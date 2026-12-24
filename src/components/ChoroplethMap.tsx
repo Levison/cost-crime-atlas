@@ -200,10 +200,13 @@ function tooltipHtml(name: string, region: RegionMetrics | undefined): string {
           region.violentCrimeUnit ? ` ${region.violentCrimeUnit}` : ''
         }`
       : '—'
+  const pts =
+    region.politicalTerror != null ? `${formatNumber(region.politicalTerror, 0)} / 5` : '—'
   return `<strong>${name}</strong>
     <div class="tip-row"><span>Cost of living</span><span>${formatNumber(region.costOfLiving)}</span></div>
     <div class="tip-row"><span>Vacation cost</span><span>${formatNumber(region.vacationCost)}</span></div>
-    <div class="tip-row"><span>Violent crime</span><span>${crime}</span></div>`
+    <div class="tip-row"><span>Violent crime</span><span>${crime}</span></div>
+    <div class="tip-row"><span>State violence</span><span>${pts}</span></div>`
 }
 
 function featurePixelSize(map: L.Map, feature: Feature<Geometry, { id: string }>) {
@@ -362,9 +365,15 @@ export function ChoroplethMap({
       const included = id != null && includedIds.has(id)
       return {
         fillColor: colorForValue(value, min, max, metric),
-        weight: selected || hovered ? 2.4 : metric === 'violentCrime' ? 1.15 : 0.9,
+        weight:
+          selected || hovered ? 2.4 : metric === 'violentCrime' || metric === 'politicalTerror' ? 1.15 : 0.9,
         opacity: 1,
-        color: selected || hovered ? '#f4efe6' : metric === 'violentCrime' ? '#d5e2e4' : '#16383c',
+        color:
+          selected || hovered
+            ? '#f4efe6'
+            : metric === 'violentCrime' || metric === 'politicalTerror'
+              ? '#d5e2e4'
+              : '#16383c',
         fillOpacity: !included ? 0.16 : value == null ? 0.42 : selected ? 0.95 : hovered ? 0.92 : 0.82,
         dashArray: value == null ? '3 3' : undefined,
       }

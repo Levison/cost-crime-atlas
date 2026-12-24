@@ -92,7 +92,10 @@ export default function App() {
     return countriesGeo
   }, [countriesGeo, provincesGeo, view, focusCountry])
 
-  const baseExtent = useMemo(() => extent(Object.values(activeMetrics), metric), [activeMetrics, metric])
+  const baseExtent = useMemo(() => {
+    if (metric === 'politicalTerror') return { min: 1, max: 5 }
+    return extent(Object.values(activeMetrics), metric)
+  }, [activeMetrics, metric])
   const costExtent = useMemo(
     () => extent(Object.values(activeMetrics), costFilterMetric),
     [activeMetrics, costFilterMetric],
@@ -199,6 +202,7 @@ export default function App() {
       if (e.key === '1') handleMetric('costOfLiving')
       if (e.key === '2') handleMetric('vacationCost')
       if (e.key === '3') handleMetric('violentCrime')
+      if (e.key === '4') handleMetric('politicalTerror')
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

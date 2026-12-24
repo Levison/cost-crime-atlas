@@ -20,6 +20,10 @@ export interface RegionMetrics {
   violentCrimeYear?: number
   violentCrimeNote?: string
   violentCrimeSource?: string
+  politicalTerror?: number
+  politicalTerrorYear?: number
+  politicalTerrorNote?: string
+  politicalTerrorSource?: string
   colSource?: string
   vacationSource?: string
 }
