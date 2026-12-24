@@ -1,11 +1,6 @@
 import type { MetricKey } from './colors'
 import type { RegionMetrics } from './types'
 
-export function metricValue(region: RegionMetrics | undefined, metric: MetricKey): number | undefined {
-  if (!region) return undefined
-  return region[metric]
-}
-
 export function ptsLabel(score: number | undefined): string | undefined {
   if (score == null) return undefined
   return (
@@ -36,15 +31,26 @@ export function extent(
   return { min, max }
 }
 
-/** Lower cost + lower crime is better. Normalized 0–100. */
-export function valueScore(region: RegionMetrics, costMetric: 'costOfLiving' | 'vacationCost'): number | null {
-  const cost = region[costMetric]
+/**
+ * Equal-weight 0–100 composite of cost of living, violent crime, and PTS.
+ * Higher is cheaper, safer, and lower state violence. Vacation cost is unused.
+ */
+export function valueScore(region: RegionMetrics): number | null {
+  const cost = region.costOfLiving
   const crime = region.violentCrime
-  if (cost == null || crime == null) return null
+  const pts = region.politicalTerror
+  if (cost == null || crime == null || pts == null) return null
   // Soft caps so extreme outliers don't crush the scale
   const costN = Math.min(1, cost / 110)
   const crimeN = Math.min(1, Math.log10(1 + crime) / Math.log10(1 + 15000))
-  return Math.round(100 * (1 - 0.55 * costN - 0.45 * crimeN))
+  const ptsN = Math.min(1, Math.max(0, (pts - 1) / 4))
+  return Math.round(100 * (1 - (costN + crimeN + ptsN) / 3))
+}
+
+export function metricValue(region: RegionMetrics | undefined, metric: MetricKey): number | undefined {
+  if (!region) return undefined
+  if (metric === 'composite') return valueScore(region) ?? undefined
+  return region[metric]
 }
 
 export function formatNumber(n: number | undefined, digits = 1): string {

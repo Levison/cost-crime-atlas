@@ -1,9 +1,11 @@
-export type MetricKey = 'costOfLiving' | 'vacationCost' | 'violentCrime' | 'politicalTerror'
+export type MetricKey = 'composite' | 'costOfLiving' | 'vacationCost' | 'violentCrime' | 'politicalTerror'
 
 /** Sequential teal→amber for cost; deep wine for crime; violet for state violence. */
 const COST_STOPS = ['#1a3a3f', '#2f6f6a', '#7eb8a8', '#e8c07a', '#d97706']
 const CRIME_STOPS = ['#5d8490', '#7d969c', '#d08978', '#c4453c', '#8f2424']
 const PTS_STOPS = ['#6d7f9c', '#8b7ea8', '#b07d9a', '#c45d78', '#8f2d4d']
+/** Low composite is costly or unsafe; high composite is cheaper, safer, and lower PTS. */
+const COMPOSITE_STOPS = ['#8f2424', '#c45d4a', '#d4a15a', '#7eb8a8', '#1f6f68']
 
 function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace('#', '')
@@ -21,6 +23,7 @@ function lerpColor(a: string, b: string, t: number): string {
 }
 
 function stopsFor(metric: MetricKey): string[] {
+  if (metric === 'composite') return COMPOSITE_STOPS
   if (metric === 'violentCrime') return CRIME_STOPS
   if (metric === 'politicalTerror') return PTS_STOPS
   return COST_STOPS

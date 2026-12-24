@@ -49,8 +49,8 @@ export function DetailPanel({
           </div>
           <div className="legend-bar" style={{ background: `linear-gradient(90deg, ${stops.join(',')})` }} />
           <div className="legend-ends">
-            <span>{formatNumber(min, metric === 'violentCrime' || metric === 'politicalTerror' ? 0 : 1)}</span>
-            <span>{formatNumber(max, metric === 'violentCrime' || metric === 'politicalTerror' ? 0 : 1)}</span>
+            <span>{formatNumber(min, metric === 'violentCrime' || metric === 'politicalTerror' || metric === 'composite' ? 0 : 1)}</span>
+            <span>{formatNumber(max, metric === 'violentCrime' || metric === 'politicalTerror' || metric === 'composite' ? 0 : 1)}</span>
           </div>
         </div>
         <div className="panel-bar-actions">
@@ -78,7 +78,7 @@ export function DetailPanel({
           <div className="detail-empty">
             <h2>Move across the map</h2>
             <p>
-              Hover a country or state for cost, vacation, crime, and state violence. The last place stays in this
+              Hover a country or state for the composite, cost, vacation, crime, and state violence. The last place stays in this
               panel. Click to pin sources.
             </p>
           </div>
@@ -126,10 +126,10 @@ export function DetailPanel({
                 </dd>
               </div>
               <div>
-                <dt>Cheap + safe score</dt>
+                <dt>Composite score</dt>
                 <dd>
                   {(() => {
-                    const s = valueScore(region, 'costOfLiving')
+                    const s = valueScore(region)
                     return s == null ? '—' : s
                   })()}
                   <small> / 100</small>

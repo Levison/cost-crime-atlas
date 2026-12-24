@@ -25,7 +25,7 @@ type Props = {
   provinceAction?: { label: string; onClick: () => void }
 }
 
-const METRICS: MetricKey[] = ['costOfLiving', 'vacationCost', 'violentCrime', 'politicalTerror']
+const METRICS: MetricKey[] = ['composite', 'costOfLiving', 'vacationCost', 'violentCrime', 'politicalTerror']
 
 const SOURCE_ROWS = [
   {
@@ -218,7 +218,7 @@ export function Controls({
           <p className="hint">Esc returns to the world map. Hover a region for its full readout.</p>
         ) : (
           <p className="hint">
-            Hover for cost, vacation, crime, and state violence together. Zoom buttons follow the pointer. Press /
+            Hover for the composite, cost, vacation, crime, and state violence together. Zoom buttons follow the pointer. Press /
             to search. Click the ocean to clear. Dimmed places sit outside the current filters.
           </p>
         )}

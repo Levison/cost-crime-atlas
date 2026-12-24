@@ -202,7 +202,9 @@ function tooltipHtml(name: string, region: RegionMetrics | undefined): string {
       : '—'
   const pts =
     region.politicalTerror != null ? `${formatNumber(region.politicalTerror, 0)} / 5` : '—'
+  const composite = metricValue(region, 'composite')
   return `<strong>${name}</strong>
+    <div class="tip-row"><span>Composite</span><span>${composite == null ? '—' : `${formatNumber(composite, 0)} / 100`}</span></div>
     <div class="tip-row"><span>Cost of living</span><span>${formatNumber(region.costOfLiving)}</span></div>
     <div class="tip-row"><span>Vacation cost</span><span>${formatNumber(region.vacationCost)}</span></div>
     <div class="tip-row"><span>Violent crime</span><span>${crime}</span></div>
@@ -366,12 +368,12 @@ export function ChoroplethMap({
       return {
         fillColor: colorForValue(value, min, max, metric),
         weight:
-          selected || hovered ? 2.4 : metric === 'violentCrime' || metric === 'politicalTerror' ? 1.15 : 0.9,
+          selected || hovered ? 2.4 : metric === 'violentCrime' || metric === 'politicalTerror' || metric === 'composite' ? 1.15 : 0.9,
         opacity: 1,
         color:
           selected || hovered
             ? '#f4efe6'
-            : metric === 'violentCrime' || metric === 'politicalTerror'
+            : metric === 'violentCrime' || metric === 'politicalTerror' || metric === 'composite'
               ? '#d5e2e4'
               : '#16383c',
         fillOpacity: !included ? 0.16 : value == null ? 0.42 : selected ? 0.95 : hovered ? 0.92 : 0.82,
