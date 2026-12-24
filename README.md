@@ -5,8 +5,10 @@ Live: **https://levison.github.io/cost-crime-atlas/**
 Interactive choropleth map of **cost of living**, **vacation cost**, and **violent crime per capita**.
 
 - **World view:** countries colored by the selected metric
+- **Explore with the pointer:** hover a place for cost, vacation cost, and crime; the last place stays in the panel; click to pin sources
+- **Search:** type a country, state, or province (`/` focuses search)
 - **Province drill-down:** United States, Canada, Australia, Mexico, Brazil
-- **Filters:** cap maximum cost and maximum crime to find cheaper, safer places
+- **Filters:** cap maximum cost and maximum crime; unmatched places stay on the map, dimmed
 
 ## Data
 

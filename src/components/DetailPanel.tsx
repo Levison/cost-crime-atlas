@@ -4,10 +4,14 @@ import { legendStops } from '../lib/colors'
 
 type Props = {
   region: RegionMetrics | null
+  pinned: boolean
+  preview: boolean
   metric: MetricKey
   meta: MetaFile
   min: number
   max: number
+  crimeUnit: string
+  matchesFilter: boolean
   onOpenProvinces?: () => void
   expanded: boolean
   onToggle: () => void
@@ -16,10 +20,14 @@ type Props = {
 
 export function DetailPanel({
   region,
+  pinned,
+  preview,
   metric,
   meta,
   min,
   max,
+  crimeUnit,
+  matchesFilter,
   onOpenProvinces,
   expanded,
   onToggle,
@@ -27,14 +35,17 @@ export function DetailPanel({
 }: Props) {
   const stops = legendStops(metric)
   const m = meta.metrics[metric]
+  const unit = metric === 'violentCrime' ? crimeUnit : m.unit
 
   return (
-    <aside className={`detail ${expanded ? 'is-expanded' : 'is-collapsed'}`}>
+    <aside
+      className={`detail ${expanded ? 'is-expanded' : 'is-collapsed'}${pinned ? ' is-pinned' : ''}`}
+    >
       <div className="panel-bar">
         <div className="legend legend-compact">
           <div className="legend-label">
             <span>{m.label}</span>
-            <span>{m.unit}</span>
+            <span>{unit}</span>
           </div>
           <div className="legend-bar" style={{ background: `linear-gradient(90deg, ${stops.join(',')})` }} />
           <div className="legend-ends">
@@ -65,13 +76,22 @@ export function DetailPanel({
       <div id="detail-body" className="detail-body-wrap" hidden={!expanded}>
         {!region ? (
           <div className="detail-empty">
-            <h2>Select a place</h2>
-            <p>Tap the map for sources, units, and a cheap-and-safe score.</p>
+            <h2>Move across the map</h2>
+            <p>
+              Hover a country or state for cost, vacation, and crime. The last place stays in this
+              panel. Click to pin sources.
+            </p>
           </div>
         ) : (
           <div className="detail-body">
-            <p className="eyebrow">{region.level === 'province' ? 'Province / state' : 'Country'}</p>
+            <p className="eyebrow">
+              {region.level === 'province' ? 'Province / state' : 'Country'}
+              {preview && !pinned ? ' · preview' : pinned ? ' · pinned' : ''}
+            </p>
             <h2>{region.name}</h2>
+            {!matchesFilter ? (
+              <p className="note">This place is outside the current cost or crime filters.</p>
+            ) : null}
 
             <dl className="stats">
               <div>
@@ -104,24 +124,29 @@ export function DetailPanel({
               </div>
             </dl>
 
-            {region.violentCrimeNote ? <p className="note">{region.violentCrimeNote}</p> : null}
-
-            <ul className="sources">
-              {region.colSource ? <li>COL: {region.colSource}</li> : null}
-              {region.vacationSource ? <li>Vacation: {region.vacationSource}</li> : null}
-              {region.violentCrimeSource ? (
-                <li>
-                  Crime{region.violentCrimeYear ? ` (${region.violentCrimeYear})` : ''}:{' '}
-                  {region.violentCrimeSource}
-                </li>
-              ) : null}
-            </ul>
-
             {region.hasProvinces && onOpenProvinces ? (
               <button type="button" className="primary-btn" onClick={onOpenProvinces}>
                 Open provinces / states
               </button>
             ) : null}
+
+            {pinned ? (
+              <>
+                {region.violentCrimeNote ? <p className="note">{region.violentCrimeNote}</p> : null}
+                <ul className="sources">
+                  {region.colSource ? <li>COL: {region.colSource}</li> : null}
+                  {region.vacationSource ? <li>Vacation: {region.vacationSource}</li> : null}
+                  {region.violentCrimeSource ? (
+                    <li>
+                      Crime{region.violentCrimeYear ? ` (${region.violentCrimeYear})` : ''}:{' '}
+                      {region.violentCrimeSource}
+                    </li>
+                  ) : null}
+                </ul>
+              </>
+            ) : (
+              <p className="hint">Click to pin this place and show sources.</p>
+            )}
           </div>
         )}
       </div>

@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FeatureCollection } from 'geojson'
 import { ChoroplethMap } from './components/ChoroplethMap'
 import { Controls } from './components/Controls'
 import { DetailPanel } from './components/DetailPanel'
+import { buildSearchIndex, crimeUnitForView, type SearchHit } from './lib/search'
 import { extent, metricValue } from './lib/stats'
 import type { MetaFile, MetricKey, RegionMetrics } from './lib/types'
 import countriesJson from './data/countries.json'
@@ -13,10 +14,11 @@ import './App.css'
 const countriesMetrics = countriesJson as Record<string, RegionMetrics>
 const provincesMetrics = provincesJson as Record<string, RegionMetrics>
 const meta = metaJson as MetaFile
+const searchIndex = buildSearchIndex(countriesMetrics, provincesMetrics)
 
-const PROVINCE_COUNTRIES = new Set(
-  Object.values(provincesMetrics).map((p) => p.countryId).filter(Boolean) as string[],
-)
+function provinceNoun(countryId: string) {
+  return countryId === 'CAN' ? 'provinces' : 'states'
+}
 
 function useIsCompact() {
   const [compact, setCompact] = useState(
@@ -34,19 +36,22 @@ function useIsCompact() {
 
 export default function App() {
   const compact = useIsCompact()
+  const hoverFrozen = useRef(false)
+  const [hoverLocked, setHoverLocked] = useState(false)
   const [metric, setMetric] = useState<MetricKey>('costOfLiving')
   const [costFilterMetric, setCostFilterMetric] = useState<'costOfLiving' | 'vacationCost'>('costOfLiving')
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [pinnedId, setPinnedId] = useState<string | null>(null)
+  const [hoverId, setHoverId] = useState<string | null>(null)
   const [focusCountry, setFocusCountry] = useState<string | null>(null)
+  const [flyToId, setFlyToId] = useState<string | null>(null)
   const [countriesGeo, setCountriesGeo] = useState<FeatureCollection | null>(null)
   const [provincesGeo, setProvincesGeo] = useState<FeatureCollection | null>(null)
   const [controlsOpen, setControlsOpen] = useState(false)
   const [detailOpen, setDetailOpen] = useState(false)
 
   useEffect(() => {
-    // Desktop keeps panels open; mobile starts collapsed so the map is usable.
     setControlsOpen(!compact)
-    if (!compact) setDetailOpen(true)
+    setDetailOpen(!compact)
   }, [compact])
 
   useEffect(() => {
@@ -96,6 +101,7 @@ export default function App() {
     () => extent(Object.values(activeMetrics), 'violentCrime'),
     [activeMetrics],
   )
+  const crimeUnit = useMemo(() => crimeUnitForView(Object.values(activeMetrics)), [activeMetrics])
 
   const [costCap, setCostCap] = useState(200)
   const [crimeCap, setCrimeCap] = useState(20000)
@@ -105,42 +111,38 @@ export default function App() {
     setCrimeCap(Math.ceil(crimeExtent.max))
   }, [costExtent.max, crimeExtent.max, view])
 
-  const filteredMetrics = useMemo(() => {
-    const out: Record<string, RegionMetrics> = {}
+  const includedIds = useMemo(() => {
+    const ids = new Set<string>()
     for (const [id, region] of Object.entries(activeMetrics)) {
       const cost = region[costFilterMetric]
       const crime = region.violentCrime
       if (cost != null && cost > costCap) continue
       if (crime != null && crime > crimeCap) continue
-      out[id] = region
+      ids.add(id)
     }
-    return out
+    return ids
   }, [activeMetrics, costCap, crimeCap, costFilterMetric])
 
-  const filteredGeo = useMemo(() => {
-    if (!activeGeo) return null
-    return {
-      type: 'FeatureCollection' as const,
-      features: activeGeo.features.filter((f) => {
-        const id = f.properties?.id as string | undefined
-        return id != null && id in filteredMetrics
-      }),
-    }
-  }, [activeGeo, filteredMetrics])
-
-  const selected = selectedId ? filteredMetrics[selectedId] ?? activeMetrics[selectedId] ?? null : null
+  const inspectId = hoverId ?? pinnedId
+  const inspect = inspectId ? activeMetrics[inspectId] ?? countriesMetrics[inspectId] ?? provincesMetrics[inspectId] ?? null : null
+  const pinned = Boolean(pinnedId && inspectId === pinnedId)
+  const preview = Boolean(inspectId && !pinned)
 
   const openProvinces = (countryId: string) => {
     setFocusCountry(countryId)
-    setSelectedId(null)
-    setDetailOpen(false)
+    setPinnedId(null)
+    setHoverId(null)
+    setFlyToId(null)
+    setDetailOpen(!compact)
     if (compact) setControlsOpen(false)
   }
 
   const backToWorld = () => {
     setFocusCountry(null)
-    setSelectedId(null)
-    setDetailOpen(false)
+    setPinnedId(null)
+    setHoverId(null)
+    setFlyToId(null)
+    setDetailOpen(!compact)
   }
 
   const handleMetric = (m: MetricKey) => {
@@ -149,33 +151,88 @@ export default function App() {
   }
 
   const handleSelect = (id: string) => {
-    if (view === 'world' && PROVINCE_COUNTRIES.has(id)) {
-      openProvinces(id)
+    setPinnedId(id)
+    setHoverId(null)
+    setDetailOpen(true)
+    if (compact) setControlsOpen(false)
+  }
+
+  const handleSearchPick = (hit: SearchHit) => {
+    setHoverLocked(true)
+    if (hit.level === 'province' && hit.countryId) {
+      setFocusCountry(hit.countryId)
+      setPinnedId(hit.id)
+      setHoverId(null)
+      setFlyToId(hit.id)
+      setDetailOpen(true)
+      if (compact) setControlsOpen(false)
       return
     }
-    setSelectedId(id)
+    if (view === 'province') {
+      setFocusCountry(null)
+    }
+    setPinnedId(hit.id)
+    setHoverId(null)
+    setFlyToId(hit.id)
     setDetailOpen(true)
     if (compact) setControlsOpen(false)
   }
 
   const closeDetail = () => {
     setDetailOpen(false)
-    setSelectedId(null)
+    setPinnedId(null)
+    setHoverId(null)
   }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      const tag = target?.tagName
+      const typing =
+        tag === 'TEXTAREA' ||
+        (tag === 'INPUT' && (target as HTMLInputElement).type !== 'range')
+      if (typing) return
+      if (e.key === 'Escape') {
+        if (focusCountry) backToWorld()
+        else closeDetail()
+      }
+      if (e.key === '1') handleMetric('costOfLiving')
+      if (e.key === '2') handleMetric('vacationCost')
+      if (e.key === '3') handleMetric('violentCrime')
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   return (
     <div className={`app-shell ${compact ? 'is-compact' : 'is-wide'}`}>
       <div className="map-plane" aria-label="Choropleth map">
-        {filteredGeo ? (
+        {activeGeo ? (
           <ChoroplethMap
-            geo={filteredGeo}
-            metricsById={filteredMetrics}
+            geo={activeGeo}
+            metricsById={activeMetrics}
+            includedIds={includedIds}
             metric={metric}
             min={baseExtent.min}
             max={baseExtent.max}
-            selectedId={selectedId}
+            selectedId={pinnedId}
+            hoverId={hoverId}
             onSelect={handleSelect}
+            hoverLocked={hoverLocked}
+            onPointerMove={() => {
+              if (hoverLocked) setHoverLocked(false)
+            }}
+            onHover={(id) => {
+              if (hoverFrozen.current || hoverLocked) return
+              if (id) setHoverId(id)
+            }}
+            onBackgroundClick={() => {
+              setPinnedId(null)
+              setHoverId(null)
+              if (compact) setDetailOpen(false)
+            }}
             fitBoundsKey={focusCountry ?? 'world'}
+            flyToId={flyToId}
           />
         ) : (
           <div className="map-loading">Loading map…</div>
@@ -183,6 +240,15 @@ export default function App() {
       </div>
 
       <div className="overlay">
+        <div
+          className="overlay-slot"
+          onMouseEnter={() => {
+            hoverFrozen.current = true
+          }}
+          onMouseLeave={() => {
+            hoverFrozen.current = false
+          }}
+        >
         <Controls
           metric={metric}
           onMetric={handleMetric}
@@ -197,6 +263,7 @@ export default function App() {
           onCostCap={setCostCap}
           onCrimeCap={setCrimeCap}
           costMetricForFilter={costFilterMetric}
+          crimeUnit={crimeUnit}
           expanded={controlsOpen}
           onToggle={() => {
             setControlsOpen((open) => {
@@ -205,19 +272,41 @@ export default function App() {
               return next
             })
           }}
+          searchIndex={searchIndex}
+          onSearchPick={handleSearchPick}
+          provinceAction={
+            inspect?.hasProvinces && inspect.id
+              ? {
+                  label: `Open ${inspect.name} ${provinceNoun(inspect.id)}`,
+                  onClick: () => openProvinces(inspect.id),
+                }
+              : undefined
+          }
         />
+        </div>
+        <div
+          className="overlay-slot"
+          onMouseEnter={() => {
+            hoverFrozen.current = true
+          }}
+          onMouseLeave={() => {
+            hoverFrozen.current = false
+          }}
+        >
         <DetailPanel
-          region={selected}
+          region={inspect}
+          pinned={pinned}
+          preview={preview}
           metric={metric}
           meta={meta}
           min={baseExtent.min}
           max={baseExtent.max}
+          crimeUnit={crimeUnit}
+          matchesFilter={!inspectId || includedIds.has(inspectId)}
           onOpenProvinces={
-            selected?.hasProvinces && selected.id
-              ? () => openProvinces(selected.id)
-              : undefined
+            inspect?.hasProvinces && inspect.id ? () => openProvinces(inspect.id) : undefined
           }
-          expanded={detailOpen}
+          expanded={detailOpen || (!compact && Boolean(inspect))}
           onToggle={() => {
             setDetailOpen((open) => {
               const next = !open
@@ -227,14 +316,15 @@ export default function App() {
           }}
           onClose={compact ? closeDetail : undefined}
         />
+        </div>
       </div>
 
       <footer className="site-foot">
         <span>
-          Showing {Object.keys(filteredMetrics).length} regions
-          {selected
-            ? ` · ${selected.name}: ${
-                metricValue(selected, metric)?.toLocaleString(undefined, {
+          Showing {includedIds.size} of {Object.keys(activeMetrics).length} regions
+          {inspect
+            ? ` · ${inspect.name}: ${
+                metricValue(inspect, metric)?.toLocaleString(undefined, {
                   maximumFractionDigits: 1,
                 }) ?? '—'
               }`
